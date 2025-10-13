@@ -10,7 +10,8 @@
 
 用法：
 1. 執行 `tfds build` 指令，例如：
-   tfds build --config=et_vla --data_dir=/mnt/nas/Dataset/et-data/TFDS --manual_dir=/mnt/nas/Dataset/et-data/et-npy-intermediate-test/data
+   tfds build --config=et_vla --data_dir=/mnt/nas/Dataset/et-data/TFDS --manual_dir=/mnt/nas/Dataset/et-data/et-npy-intermediate-test/data/splits
+   tfds build --config=et_vla --data_dir=/mnt/nas/Dataset/et-data/TFDS --manual_dir=/mnt/nas/Dataset/et-data/et-npy-intermediate/data/splits
 """
 import os
 from typing import Iterator, Tuple, Any
@@ -89,13 +90,13 @@ class ETDataVLA(tfds.core.GeneratorBasedBuilder):
         splits = {}
         # 根據 builder_config 動態決定要生成哪些 split
         config = self.builder_config.name
-        
-        if config == 'full':
+        print(f"!!data_dir: {data_dir}")
+        if config == 'et_vla':
             if os.path.isdir(os.path.join(data_dir, 'train')):
                 splits['train'] = self._generate_examples(os.path.join(data_dir, 'train'))
             if os.path.isdir(os.path.join(data_dir, 'val')):
                 splits['val'] = self._generate_examples(os.path.join(data_dir, 'val'))
-        elif config == 'test':
+        elif config == 'et_vla_test':
             if os.path.isdir(os.path.join(data_dir, 'test')):
                 splits['test'] = self._generate_examples(os.path.join(data_dir, 'test'))
 

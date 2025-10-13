@@ -13,9 +13,9 @@
 1. 將此腳本放置在您的 `et-data` 資料夾**內**。
 2. 在終端機中執行，例如：
    # 完整執行，10% 驗證集
-   python generate_npy_splits.py --data_root /mnt/nas/Dataset/et-data --output_dir /mnt/nas/Dataset/et-data/et-npy-intermediate/data --val_split 0.1
+   python generate_npy_splits.py --data_root /mnt/nas/Dataset/et-data --output_dir /mnt/nas/Dataset/et-data/et-npy-intermediate/data/splits --val_split 0.1
    # 測試執行，隨機抽 20 個樣本
-   python generate_npy_splits.py --data_root /mnt/nas/Dataset/et-data --output_dir /mnt/nas/Dataset/et-data/et-npy-intermediate-test/data --test_samples 20
+   python generate_npy_splits.py --data_root /mnt/nas/Dataset/et-data --output_dir /mnt/nas/Dataset/et-data/et-npy-intermediate-test/data/splits --test_samples 20
 """
 
 import os
@@ -102,10 +102,14 @@ def find_labeled_samples(data_root, test_samples=None):
                             'traj_path': traj_path,
                             'video_path': video_path
                         })
-                        if pbar: pbar.update(1)
+                        # if pbar: pbar.update(1)
+                        pbar.update(1)
+
 
                 if scan_limit and len(valid_samples) >= scan_limit:
-                    if pbar and pbar.n < pbar.total:
+                    # if pbar and pbar.n < pbar.total:
+                    if pbar.total is not None and pbar.n < pbar.total:
+
                         pbar.update(pbar.total - pbar.n)
                     print(f"\n>>> 步驟 1/3 完成！已掃描到足夠的樣本池 ({len(valid_samples)} 個)。")
                     return valid_samples
@@ -206,9 +210,9 @@ def main(args):
     else:
         print(f"  執行完整轉換模式，驗證集比例: {args.val_split}")
         train_dir = output_dir / 'train'
-        train_dir = output_dir / 'val'
+        val_dir = output_dir / 'val'
         train_dir.mkdir(exist_ok=True)
-        train_dir.mkdir(exist_ok=True)
+        val_dir.mkdir(exist_ok=True)
         
         random.shuffle(sample_pool)
         split_idx = int(len(sample_pool) * (1 - args.val_split))
@@ -216,7 +220,7 @@ def main(args):
         val_samples = sample_pool[split_idx:]
         splits = {
             'train': (train_samples, train_dir),
-            'val': (val_samples, train_dir)
+            'val': (val_samples, val_dir)
         }
         print(f"  訓練集樣本數: {len(train_samples)}, 驗證集樣本數: {len(val_samples)}")
 
